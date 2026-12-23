@@ -32,6 +32,12 @@ class PricesTest {
         }
     }
 
+    @Test fun aSellerOpenedFromAStrengthShowsThatStrengthsPrice() {
+        for (step in prices.feed.doses) for (line in prices.linesAt(step, all)) {
+            assertEquals(step.words to line.price, prices.at(line.offer, step.key, all))
+        }
+    }
+
     @Test fun lowestIsLowestFirst() {
         for (medicine in prices.feed.medicines) {
             val costs = prices.lines(medicine.id, all, Order.Lowest).mapNotNull { it.offer.cost }

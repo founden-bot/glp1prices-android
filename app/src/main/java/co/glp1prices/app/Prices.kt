@@ -34,6 +34,13 @@ class Prices(val feed: Feed) {
     fun ladder(offer: Offer): List<Pair<String, String>> =
         feed.doses.filter { it.medicine == offer.medicine && it.form == offer.form }.mapNotNull { step -> step.prices.firstOrNull { it.offer == offer.id }?.let { step.dose to it.price } }
 
+    /** What an offer costs at the strength the reader has open: the strength's words and its price, or null where the offer has none for it. */
+    fun at(offer: Offer, dose: String?, choice: Choice): Pair<String, String>? {
+        val steps = doses(offer.medicine, choice)
+        val step = steps.firstOrNull { it.key == dose } ?: steps.firstOrNull() ?: return null
+        return step.prices.firstOrNull { it.offer == offer.id }?.let { step.words to it.price }
+    }
+
     /** The same provider's other prices for this medicine. */
     fun others(offer: Offer) = lowestFirst(feed.offers.filter { it.medicine == offer.medicine && it.seller == offer.seller && it.id != offer.id })
 

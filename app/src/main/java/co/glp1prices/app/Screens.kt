@@ -83,6 +83,8 @@ fun OfferScreen(model: AppModel, offer: Offer) {
     val context = LocalContext.current
     val prices = model.prices
     val saved = model.isSaved(offer)
+    // Opened from a strength, the screen leads with that strength's price, the one the reader pressed.
+    val atDose = if (model.tab == Tab.Doses) prices.at(offer, model.dose, model.choice) else null
     Screen(
         offer.sellerName, model, back = model::back,
         actions = {
@@ -103,8 +105,9 @@ fun OfferScreen(model: AppModel, offer: Offer) {
             }
             CardRow(first = false) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(offer.price.sentenceStart(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                    offer.monthWords?.let { Text(it.sentenceStart(), style = MaterialTheme.typography.bodyLarge) }
+                    atDose?.let { Text("At ${it.first}", style = MaterialTheme.typography.bodyLarge) }
+                    Text((atDose?.second ?: offer.price).sentenceStart(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    if (atDose == null) offer.monthWords?.let { Text(it.sentenceStart(), style = MaterialTheme.typography.bodyLarge) }
                     offer.terms?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                     Soft("Read on the provider's page ${dayWords(offer.readOn)}")
                 }
