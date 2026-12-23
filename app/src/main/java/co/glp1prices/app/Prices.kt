@@ -1,0 +1,43 @@
+package co.glp1prices.app
+
+enum class Order(val words: String) { Best("Best options"), Lowest("Lowest price") }
+
+/** One provider in a list: the price that stands for it, and how many more it has here. */
+data class SellerLine(val offer: Offer, val more: Int)
+
+data class DoseLine(val offer: Offer, val price: String)
+
+/** Lists over one feed. The feed is in the site's own order already. */
+class Prices(val feed: Feed) {
+    private val byId = feed.offers.associateBy { it.id }
+
+    fun medicine(id: String) = feed.medicines.firstOrNull { it.id == id }
+    fun offer(id: String) = byId[id]
+    fun offers(medicine: String, choice: Choice) = feed.offers.filter { it.medicine == medicine && choice.keeps(it) }
+
+    /** One line per provider, so one pharmacy's pens and vials never fill the screen. */
+    fun lines(medicine: String, choice: Choice, order: Order): List<SellerLine> {
+        val offers = offers(medicine, choice).let { if (order == Order.Lowest) lowestFirst(it) else it }
+        val counts = offers.groupingBy { it.seller }.eachCount()
+        return offers.distinctBy { it.seller }.map { SellerLine(it, counts.getValue(it.seller) - 1) }
+    }
+
+    /** The strengths of a medicine that at least one listed provider prices, injections before pills, lowest strength first. */
+    fun doses(medicine: String, choice: Choice): List<DoseStep> =
+        feed.doses.filter { it.medicine == medicine && linesAt(it, choice).isNotEmpty() }
+
+    /** Who publishes a price for a strength, lowest first, one line per provider. */
+    fun linesAt(step: DoseStep, choice: Choice): List<DoseLine> =
+        step.prices.mapNotNull { price -> byId[price.offer]?.takeIf(choice::keeps)?.let { DoseLine(it, price.price) } }.distinctBy { it.offer.seller }
+
+    /** What each strength costs at one provider's offer. */
+    fun ladder(offer: Offer): List<Pair<String, String>> =
+        feed.doses.filter { it.medicine == offer.medicine && it.form == offer.form }.mapNotNull { step -> step.prices.firstOrNull { it.offer == offer.id }?.let { step.dose to it.price } }
+
+    /** The same provider's other prices for this medicine. */
+    fun others(offer: Offer) = lowestFirst(feed.offers.filter { it.medicine == offer.medicine && it.seller == offer.seller && it.id != offer.id })
+
+    companion object {
+        fun lowestFirst(offers: List<Offer>) = offers.sortedBy { it.cost ?: Double.MAX_VALUE }
+    }
+}

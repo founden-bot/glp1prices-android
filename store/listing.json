@@ -1,0 +1,35 @@
+{
+  "package": "co.glp1prices.app",
+  "title": "GLP-1 Prices: Compare Costs",
+  "shortDescription": "Zepbound, Wegovy and Ozempic cost: cash prices at US pharmacies and clinics",
+  "fullDescription": "What does Zepbound cost without insurance? Or Wegovy, as a pen or as a pill? Compare what US pharmacies and online clinics charge for the same brand-name medicine when you pay cash.\n\nCOMPARE\n• Zepbound, Wegovy, Ozempic, Mounjaro, Foundayo and Glemway\n• Every provider side by side, by best options or lowest price\n• Filter by your state, by injection or pill, and by online clinic or pharmacy\n• FDA-approved, brand-name medicines only\n\nSEE THE PRICE AT EACH DOSE\n• The price of a starting dose is often not the price of the next one\n• Pick a strength and see who publishes a price for it, lowest first\n\nSAVE AND REMEMBER\n• Save a price and see whether it went up or down since\n• Set your refill date. The reminder names no medicine and no provider, so nobody reads it off your lock screen\n\nWHERE THE PRICES COME FROM\n• Each price is read on the provider's own page and carries the day it was read\n• Plan length and fees are shown beside the price when the page states them\n• Works offline and reads the current prices when you are connected\n\nPRIVATE\nNo account, no ads and no tracking. The state you choose and what you save stay on your phone.\n\nPLEASE READ\nEvery medicine in this app needs a prescription. Nothing is sold in the app, and it does not help anyone buy a prescription medicine without one: a licensed clinician decides whether to prescribe.\n\nThis app is not a medical device and does not diagnose, treat, cure or prevent any medical condition. It compares prices and gives no medical advice. Talk to a doctor or another healthcare professional before taking a GLP-1 medicine. The FDA labels of these medicines carry a boxed warning about thyroid C-cell tumors.\n\nGLP1Prices.co is an independent price index. It is not a clinic or a pharmacy and is not affiliated with the makers of these medicines, whose names are their trademarks. You order from the provider you choose, outside the app. Prices can change, so check the total before you pay. For people in the United States, 18 and older.\n\nSome of the links are from our partners. We might earn a commission if you click one.",
+  "language": "en-US",
+  "category": "Medical",
+  "type": "App, free, no in-app purchases",
+  "countries": [
+    "United States"
+  ],
+  "website": "https://glp1prices.co",
+  "email": "hello@glp1prices.co",
+  "privacyPolicy": "https://glp1prices.co/legal/privacy",
+  "appAccess": "All functionality is available without special access. No account or sign-in.",
+  "ads": "No, the app contains no ads.",
+  "targetAudience": "18 and over only. Not appealing to children.",
+  "news": "No.",
+  "government": "No.",
+  "financialFeatures": "None.",
+  "advertisingId": "No, the app does not use an advertising ID.",
+  "dataSafety": {
+    "collectsOrShares": "No user data is collected or shared.",
+    "why": "No account, no analytics or advertising library, no identifiers sent. The state chosen, saved prices and refill dates stay on the phone and are excluded from backup. The only request the app makes is a read of the public price feed https://glp1prices.co/api/v1/app over HTTPS, which carries nothing about the person."
+  },
+  "healthApps": {
+    "features": "Medication and treatment management (a refill reminder the person sets, and prices of prescription medicines). Not a medical device, no health data collected, no Health Connect permissions, no human-subjects research.",
+    "why": "The app compares prices of FDA-approved prescription medicines and reminds the person of a refill date. It diagnoses nothing, suggests no medicine or dose, sells nothing and takes no order."
+  },
+  "contentRating": {
+    "category": "All other app types (reference/shopping)",
+    "answers": "No violence, no sexual content or nudity, no profanity, no gambling, no user-generated content or user interaction, no location sharing, no digital purchases. It names prescription medicines and their prices (reference to legal medicines, no encouragement of use, no illegal drugs, alcohol or tobacco)."
+  },
+  "reviewNotes": "No account or sign-in is needed.\n\nWhat it does: compares what US pharmacies and online clinics charge for brand-name, FDA-approved GLP-1 medicines (Zepbound, Wegovy, Ozempic, Mounjaro, Foundayo, Glemway). Compare lists providers for one medicine, with filters for state, for injection or pill and for online clinic or pharmacy. By dose shows what each strength costs at the providers that publish a price for it. Saved keeps prices on the phone, shows how they changed and sets local refill reminders (notifications are asked for only when a reminder is saved).\n\nWhat it does not do: it sells no medicine, takes no order, handles no prescription and gives no diagnosis, dose or treatment advice. Every listed medicine requires a prescription. Compounded or unapproved products are not listed in the app, nor on the page of glp1prices.co that its button opens.\n\nWhere the data comes from: each price is read on the provider's own public page and shows the day it was read. The app is a native Kotlin app with its own screens and a full copy of the prices, refreshed from our own public feed https://glp1prices.co/api/v1/app. 'See this price' opens that provider's prices on our own site, glp1prices.co, in the person's browser.\n\nThe website glp1prices.co and this app belong to the same company, O-mega Enterprise, Inc."
+}
