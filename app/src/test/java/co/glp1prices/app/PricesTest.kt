@@ -34,7 +34,7 @@ class PricesTest {
 
     @Test fun aSellerOpenedFromAStrengthShowsThatStrengthsPrice() {
         for (step in prices.feed.doses) for (line in prices.linesAt(step, all)) {
-            assertEquals(step.words to line.price, prices.at(line.offer, step.key, all))
+            assertEquals(AtDose(step.key, step.words, line.price), prices.at(line.offer, step.key, all))
         }
     }
 

@@ -28,8 +28,9 @@ object Brand {
         appendQueryParameter("utm_campaign", place)
     }.build()
 
-    /** The provider's prices for this medicine on glp1prices.co, this one first. */
-    fun page(offer: Offer): Uri = page("/from-app/${offer.medicine}", "offer", "provider" to offer.seller, "offer" to offer.id)
+    /** The provider's prices for this medicine on glp1prices.co, this one first, at the strength the reader had open ("tablet|5.5 mg"). */
+    fun page(offer: Offer, dose: String?): Uri =
+        page("/from-app/${offer.medicine}", "offer", *listOfNotNull("provider" to offer.seller, "offer" to offer.id, dose?.let { "dose" to it }).toTypedArray())
 }
 
 /** Opens a page of the site in the reader's own browser. */

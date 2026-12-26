@@ -84,7 +84,7 @@ class TrackTest {
             for (step in steps) {
                 val plan = pill.copy(medicine = medicine, dose = step.dose)
                 val line = prices.linesAt(step, Choice()).first()
-                assertEquals(step.words to line.price, prices.at(line.offer, plan))
+                assertEquals(AtDose(step.key, step.words, line.price), prices.at(line.offer, plan))
             }
             assertNotNull(prices.lines(medicine, Choice(form = Form.Pill), Order.Best).firstOrNull { it.offer.isClinic })
         }

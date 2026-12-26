@@ -109,8 +109,8 @@ fun OfferScreen(model: AppModel, offer: Offer) {
             }
             CardRow(first = false) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    atDose?.let { Text("At ${it.first}", style = MaterialTheme.typography.bodyLarge) }
-                    Text((atDose?.second ?: offer.price).sentenceStart(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    atDose?.let { Text("At ${it.words}", style = MaterialTheme.typography.bodyLarge) }
+                    Text((atDose?.price ?: offer.price).sentenceStart(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                     if (atDose == null) offer.monthWords?.let { Text(it.sentenceStart(), style = MaterialTheme.typography.bodyLarge) }
                     offer.terms?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                     Soft("Read on the provider's page ${dayWords(offer.readOn)}")
@@ -119,7 +119,7 @@ fun OfferScreen(model: AppModel, offer: Offer) {
         }
         item("go") {
             Button(
-                onClick = { context.browse(Brand.page(offer)) },
+                onClick = { context.browse(Brand.page(offer, atDose?.key)) },
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 contentPadding = PaddingValues(vertical = 15.dp),
             ) { Text("See this price", style = MaterialTheme.typography.titleMedium) }

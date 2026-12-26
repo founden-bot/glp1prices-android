@@ -7,6 +7,11 @@ data class SellerLine(val offer: Offer, val more: Int)
 
 data class DoseLine(val offer: Offer, val price: String)
 
+/** One offer at one strength: its key ("tablet|5.5 mg"), its words and its price. */
+data class AtDose(val key: String, val words: String, val price: String)
+
+private fun DoseStep.at(offer: Offer) = prices.firstOrNull { it.offer == offer.id }?.let { AtDose(key, words, it.price) }
+
 /** Lists over one feed. The feed is in the site's own order already. */
 class Prices(val feed: Feed) {
     private val byId = feed.offers.associateBy { it.id }
@@ -35,16 +40,16 @@ class Prices(val feed: Feed) {
         feed.doses.filter { it.medicine == offer.medicine && it.form == offer.form }.mapNotNull { step -> step.prices.firstOrNull { it.offer == offer.id }?.let { step.dose to it.price } }
 
     /** What an offer costs at the strength the reader has open: the strength's words and its price, or null where the offer has none for it. */
-    fun at(offer: Offer, dose: String?, choice: Choice): Pair<String, String>? {
+    fun at(offer: Offer, dose: String?, choice: Choice): AtDose? {
         val steps = doses(offer.medicine, choice)
         val step = steps.firstOrNull { it.key == dose } ?: steps.firstOrNull() ?: return null
-        return step.prices.firstOrNull { it.offer == offer.id }?.let { step.words to it.price }
+        return step.at(offer)
     }
 
     /** What an offer costs at the strength the reader takes, or null where it has no price for it. */
-    fun at(offer: Offer, plan: Plan): Pair<String, String>? {
+    fun at(offer: Offer, plan: Plan): AtDose? {
         val step = feed.doses.firstOrNull { it.medicine == offer.medicine && it.form == offer.form && it.form == plan.form && it.medicine == plan.medicine && it.dose == plan.dose } ?: return null
-        return step.prices.firstOrNull { it.offer == offer.id }?.let { step.words to it.price }
+        return step.at(offer)
     }
 
     /** The same provider's other prices for this medicine. */
