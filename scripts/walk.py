@@ -1,5 +1,6 @@
 """Walks through the installed app on an emulator the way a person does, checks what each screen says, and keeps pictures of them."""
 import re, subprocess, sys, time, xml.etree.ElementTree as ET
+from datetime import date, timedelta
 
 OUT = sys.argv[1]
 APP = "co.glp1prices.app"
@@ -72,7 +73,7 @@ def back():
     time.sleep(1.2)
 
 
-def start(first="GLP-1 prices"):
+def start(first="GLP-1 tracker"):
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
     find(first, 40)
 
@@ -89,6 +90,82 @@ adb(*demo, "notifications", "-e", "visible", "false")
 
 adb("logcat", "-c")
 start()
+find("Start tracking")
+shot("track-start")
+tap("Foundayo pill")
+tap("5.5 mg")
+shot("track-setup")
+scroll_to("Start tracking")
+tap("Start tracking")
+find("Today's pill")
+# Two weeks of earlier days, one of them missed, logged by tapping the calendar.
+today = date.fromisoformat(adb("shell", "date", "+%Y-%m-%d").strip())
+monday = today - timedelta(days=today.weekday())
+seen = {w: b for w, b in nodes()}
+for back_days in range(1, 18):
+    day = today - timedelta(days=back_days)
+    if day < monday - timedelta(weeks=3) or back_days == 9:
+        continue
+    box = seen[f"{day:%b} {day.day}, {day.year}, not logged"]
+    adb("shell", "input", "tap", str((box[0] + box[2]) // 2), str((box[1] + box[3]) // 2))
+    time.sleep(0.3)
+tap("I took it")
+find(re.compile("^Taken today at "))
+tap("Undo")
+tap("I took it")
+find(re.compile(r", taken$"))
+shot("track-pill")
+scroll_to("A full 30")
+tap("A full 30")
+find("30 pills left")
+tap("One fewer")
+find("29 pills left")
+scroll_to("Foundayo pill 5.5 mg, prescribed online")
+shot("track-refill")
+tap(PRICE)
+find("See this price")
+find("At 5.5 mg pill")
+shot("track-offer")
+back()
+scroll_to("Log weight")
+tap("Log weight")
+tap("Pounds")
+adb("shell", "input", "text", "201.4")
+time.sleep(1)
+tap("Save weight")
+find("201.4 lb")
+shot("track-weight")
+tap("Track")
+for _ in range(4):
+    w, h = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
+    adb("shell", "input", "swipe", str(w // 2), str(int(h * 0.35)), str(w // 2), str(int(h * 0.8)), "300")
+time.sleep(1.5)
+tap("Reminder")
+tap(re.compile("^Allow$"))
+find("Reminder around 8:00 AM")
+jobs = adb("shell", "dumpsys", "jobscheduler", APP)
+assert "SystemJobService" in jobs, "no daily reminder was scheduled"
+tap("Reminder around 8:00 AM")
+find("Reminder time")
+shot("track-time")
+tap("Cancel")
+shot("track-reminder")
+# The same phone after the app is closed: the log is still there.
+adb("shell", "am", "force-stop", APP)
+start()
+find(re.compile("^Taken today at "))
+tap("Change")
+find("What you take")
+tap("Zepbound")
+scroll_to("Your shot day")
+scroll_to("Save")
+tap("Save")
+find("I took my shot")
+shot("track-shot")
+tap("I took my shot")
+find(re.compile("^Taken today at "))
+tap("Prices")
+find("GLP-1 prices")
 find(re.compile(r"^\d+ providers$"))
 shot("compare")
 tap("Lowest price")
@@ -146,7 +223,6 @@ find("Add a refill reminder")
 tap("Add a refill reminder")
 shot("refill")
 tap("Save", last=True)
-tap(re.compile("^Allow$"))
 find(re.compile("^Refill due"))
 shot("saved")
 jobs = adb("shell", "dumpsys", "jobscheduler", APP)
@@ -160,12 +236,18 @@ shot("about-end")
 
 adb("shell", "cmd", "uimode", "night", "yes")
 time.sleep(2)
-tap("Compare")
+tap("Prices")
 shot("dark-compare")
 tap(PRICE)
 shot("dark-offer")
 adb("shell", "cmd", "uimode", "night", "no")
 back()
+tap("Track")
+adb("shell", "cmd", "uimode", "night", "yes")
+time.sleep(2)
+shot("dark-track")
+adb("shell", "cmd", "uimode", "night", "no")
+time.sleep(2)
 
 for name, size, density in (("tablet7", "1200x1920", "320"), ("tablet10", "1600x2560", "320")):
     adb("shell", "wm", "size", size)
@@ -173,7 +255,8 @@ for name, size, density in (("tablet7", "1200x1920", "320"), ("tablet10", "1600x
     time.sleep(3)
     adb("shell", "am", "force-stop", APP)
     start()
-    tap("Compare")
+    shot(name + "-track")
+    tap("Prices")
     shot(name + "-compare")
     tap("By dose")
     shot(name + "-doses")

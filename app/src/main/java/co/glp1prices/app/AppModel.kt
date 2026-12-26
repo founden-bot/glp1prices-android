@@ -20,7 +20,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 enum class Tab(val words: String, val icon: Int) {
-    Compare("Compare", R.drawable.ic_list),
+    Track("Track", R.drawable.ic_today),
+    Compare("Prices", R.drawable.ic_list),
     Doses("By dose", R.drawable.ic_payments),
     Saved("Saved", R.drawable.ic_bookmark),
     About("About", R.drawable.ic_info),
@@ -37,7 +38,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var refreshing by mutableStateOf(false)
         private set
 
-    var tab by mutableStateOf(Tab.Compare)
+    var tab by mutableStateOf(Tab.Track)
     /** The product pages open on each tab, the top one last. */
     val open = mutableStateMapOf<Tab, List<String>>()
 
@@ -52,6 +53,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         set(value) { chosen = value; keep("choice", value) }
 
     val saved = mutableStateListOf<SavedPrice>().apply { addAll(kept<List<SavedPrice>>("saved").orEmpty()) }
+
+    private var logged by mutableStateOf(TrackStore.read(app))
+    /** What the reader takes and has logged. */
+    var record: Record
+        get() = logged
+        set(value) { logged = value; TrackStore.write(getApplication(), value) }
+
+    /** Starts the log, or changes what it follows from now on; days already logged keep the dose they had. */
+    fun follow(medicine: String, form: String, dose: String?, weekday: Int) {
+        val was = record.plan?.takeIf { it.form == form }
+        val plan = (was ?: Plan(medicine, form, since = LocalDate.now().toString(), remind = record.plan?.remind == true)).copy(medicine = medicine, dose = dose, weekday = weekday)
+        record = record.copy(plan = plan)
+        DoseReminders.set(getApplication(), plan)
+    }
+
+    fun forget() {
+        record = Record()
+        DoseReminders.set(getApplication(), null)
+    }
+
+    fun supply(left: Int) = plan { it.copy(left = left) }
+    fun remind(on: Boolean) = plan { it.copy(remind = on) }.also { DoseReminders.set(getApplication(), record.plan) }
+    fun remindAt(time: String) = plan { it.copy(time = time) }.also { DoseReminders.set(getApplication(), record.plan) }
+    private fun plan(change: (Plan) -> Plan) { record.plan?.let { record = record.copy(plan = change(it)) } }
 
     fun isSaved(offer: Offer) = saved.any { it.offer.id == offer.id }
 
@@ -99,7 +124,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return try {
             connection.connectTimeout = 15_000
             connection.readTimeout = 20_000
-            connection.setRequestProperty("User-Agent", "GLP1Prices-Android/1.0 (co.glp1prices.app)")
+            connection.setRequestProperty("User-Agent", "GLP1Prices-Android/2.0 (co.glp1prices.app)")
             connection.setRequestProperty("Accept", "application/json")
             if (connection.responseCode == 200) connection.inputStream.bufferedReader().use { it.readText() } else null
         } finally {

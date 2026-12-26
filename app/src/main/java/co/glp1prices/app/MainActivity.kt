@@ -75,7 +75,7 @@ fun AppTheme(content: @Composable () -> Unit) =
 private fun Root(model: AppModel) {
     val holder = rememberSaveableStateHolder()
     val top = model.open[model.tab].orEmpty().lastOrNull()?.let(model.prices::offer)
-    BackHandler(enabled = top != null || model.tab != Tab.Compare) { if (top != null) model.back() else model.tab = Tab.Compare }
+    BackHandler(enabled = top != null || model.tab != Tab.Track) { if (top != null) model.back() else model.tab = Tab.Track }
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
@@ -98,6 +98,7 @@ private fun Root(model: AppModel) {
             holder.SaveableStateProvider("${model.tab}/${top?.id}") {
                 when {
                     top != null -> OfferScreen(model, top)
+                    model.tab == Tab.Track -> TrackScreen(model)
                     model.tab == Tab.Compare -> CompareScreen(model)
                     model.tab == Tab.Doses -> DosesScreen(model)
                     model.tab == Tab.Saved -> SavedScreen(model)

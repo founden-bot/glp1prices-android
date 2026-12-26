@@ -84,7 +84,11 @@ fun OfferScreen(model: AppModel, offer: Offer) {
     val prices = model.prices
     val saved = model.isSaved(offer)
     // Opened from a strength, the screen leads with that strength's price, the one the reader pressed.
-    val atDose = if (model.tab == Tab.Doses) prices.at(offer, model.dose, model.choice) else null
+    val atDose = when (model.tab) {
+        Tab.Doses -> prices.at(offer, model.dose, model.choice)
+        Tab.Track -> model.record.plan?.let { prices.at(offer, it) }
+        else -> null
+    }
     Screen(
         offer.sellerName, model, back = model::back,
         actions = {
@@ -270,7 +274,7 @@ private fun RefillDialog(model: AppModel, saved: SavedPrice, close: () -> Unit) 
         AlertDialog(
             onDismissRequest = close,
             title = { Text("Notifications are off") },
-            text = { Text("The date is saved. To be reminded, allow notifications for GLP-1 Prices in your phone's settings.") },
+            text = { Text("The date is saved. To be reminded, allow notifications for this app in your phone's settings.") },
             confirmButton = { TextButton(onClick = close) { Text("OK") } },
         )
         return
@@ -311,10 +315,10 @@ private fun day(utcMillis: Long): LocalDate = Instant.ofEpochMilli(utcMillis).at
 fun AboutScreen(model: AppModel) {
     val context = LocalContext.current
     Screen("About", model) {
-        item("intro") { CardRow { Text("What US pharmacies and online clinics charge for brand-name GLP-1 medicines when you pay cash, side by side and kept current.") } }
+        item("intro") { CardRow { Text("A log for your GLP-1 pill or weekly shot, and what US pharmacies and online clinics charge for brand-name GLP-1 medicines when you pay cash, side by side and kept current.") } }
         item("before") {
             SectionTitle("Before you order")
-            CardRow(last = false) { Text("Talk to a doctor or pharmacist first. This app compares prices. It does not say which medicine or dose suits you.") }
+            CardRow(last = false) { Text("Talk to a doctor or pharmacist first. This app keeps your own log and compares prices. It does not say which medicine or dose suits you, or when to take it.") }
             CardRow(first = false, last = false) { Text("The FDA labels of these medicines carry a boxed warning about thyroid C-cell tumors. They are not for people who have had medullary thyroid carcinoma, or whose family has, or who have MEN 2 (multiple endocrine neoplasia type 2).") }
             CardRow(first = false) { Text("Nausea, diarrhea, vomiting, constipation and stomach pain are among the most common side effects on the labels.") }
         }
@@ -334,7 +338,7 @@ fun AboutScreen(model: AppModel) {
         }
         item("privacy") {
             SectionTitle("Privacy")
-            CardRow(last = false) { Text("No account, no ads and no tracking in this app. The state you choose, the prices you save and your refill dates stay on this phone.") }
+            CardRow(last = false) { Text("No account, no ads and no tracking in this app. What you log (your medicine, dose, days, supply and weight), the state you choose, the prices you save and your refill dates stay on this phone. Deleting the app deletes them.") }
             CardRow(first = false, onClick = { context.browse(Brand.privacy) }) { Accent("Privacy policy") }
         }
     }

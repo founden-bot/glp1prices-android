@@ -41,6 +41,12 @@ class Prices(val feed: Feed) {
         return step.prices.firstOrNull { it.offer == offer.id }?.let { step.words to it.price }
     }
 
+    /** What an offer costs at the strength the reader takes, or null where it has no price for it. */
+    fun at(offer: Offer, plan: Plan): Pair<String, String>? {
+        val step = feed.doses.firstOrNull { it.medicine == offer.medicine && it.form == offer.form && it.form == plan.form && it.medicine == plan.medicine && it.dose == plan.dose } ?: return null
+        return step.prices.firstOrNull { it.offer == offer.id }?.let { step.words to it.price }
+    }
+
     /** The same provider's other prices for this medicine. */
     fun others(offer: Offer) = lowestFirst(feed.offers.filter { it.medicine == offer.medicine && it.seller == offer.seller && it.id != offer.id })
 

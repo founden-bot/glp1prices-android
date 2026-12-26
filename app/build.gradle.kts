@@ -13,7 +13,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = (findProperty("versionCode") as String? ?: "1").toInt()
-        versionName = "1.0"
+        versionName = "2.0"
     }
     androidResources { localeFilters += "en" }
     buildFeatures { compose = true }
