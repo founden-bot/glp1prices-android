@@ -19,7 +19,7 @@ jobs:
           for t in $(gh release list --limit 10 --json tagName --jq '.[].tagName' | grep '^build-'); do
             rm -rf raw; mkdir raw
             gh release download "$t" -p '*.png' -D raw || continue
-            if [ -f raw/compare.png ] && [ -f raw/saved.png ] && [ -f raw/filtered.png ]; then echo "pictures of $t"; break; fi
+            if [ -f raw/compare.png ] && [ -f raw/track-pill.png ] && [ -f raw/track-shot.png ] && [ -f raw/track-reminder.png ]; then echo "pictures of $t"; break; fi
           done
           ls raw
       - name: Draw them

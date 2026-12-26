@@ -11,17 +11,17 @@ const base = `*{margin:0;box-sizing:border-box}body{background:#07614D;color:#ff
 const phone = (f, words) => `<style>${base}body{width:1080px;height:1920px;text-align:center}h1{font-size:82px;line-height:1.1;font-weight:700;letter-spacing:-.02em;padding:92px 60px 60px;white-space:pre-line}
 .s{width:832px;margin:0 auto;border-radius:52px 52px 0 0;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.28);height:1600px;background:#f5f5f5}.s img{width:100%;display:block}</style><h1>${words}</h1><div class=s><img src="${img(f)}"></div>`;
 const shots = [
-  ["compare", "01-compare", "What Zepbound costs,\nprovider by provider"],
-  ["doses", "02-doses", "The price\nat every dose"],
-  ["wegovy", "03-wegovy", "Wegovy, pen or pill,\nwithout insurance"],
-  ["offer", "04-offer", "The price, its terms\nand the day we read it"],
-  ["saved", "05-saved", "Private refill\nreminders"],
-  ["filtered", "06-filtered", "Only providers that\nserve your state"],
+  ["track-pill", "01-pill", "Took it today?\nOne tap a day"],
+  ["track-refill", "02-refill", "What the next refill\ncosts at your dose"],
+  ["track-shot", "03-shot", "Weekly shots,\nwith the site you used"],
+  ["compare", "04-prices", "Provider by provider,\nwithout insurance"],
+  ["doses", "05-doses", "The price\nat every dose"],
+  ["track-reminder", "06-reminder", "Reminders that name\nno medicine"],
 ];
 const pages = [
   ["icon-512", 512, 512, `<style>${base}svg{width:512px;height:512px;display:block}</style><svg viewBox="0 0 64 64"><g transform="translate(32 32) scale(1.0) translate(-32 -32)"><path fill="#fff" fill-rule="evenodd" d="${DROP}"/></g></svg>`],
   ["feature-1024x500", 1024, 500, `<style>${base}body{width:1024px;height:500px;display:flex;align-items:center;padding-left:72px}svg{width:92px;height:92px;margin-left:-14px}h1{font-size:62px;line-height:1.06;font-weight:700;letter-spacing:-.02em;margin:18px 0 16px}p{font-size:27px;line-height:1.35;opacity:.92}.l{width:500px}.p{position:absolute;left:648px;top:64px;width:310px;border-radius:26px 26px 0 0;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.3);height:440px;background:#f5f5f5}.p img{width:100%;display:block}</style>
-   <div class=l><svg viewBox="8 8 48 48"><path fill="#fff" fill-rule="evenodd" d="${DROP}"/></svg><h1>GLP-1 prices, compared</h1><p>What US pharmacies and online clinics charge for the same medicine</p></div>${existsSync(`${raw}/compare.png`) ? `<div class=p><img src="${img("compare")}"></div>` : ""}`],
+   <div class=l><svg viewBox="8 8 48 48"><path fill="#fff" fill-rule="evenodd" d="${DROP}"/></svg><h1>GLP-1 pill and shot tracker</h1><p>And what your next refill costs, at your own dose</p></div>${existsSync(`${raw}/track-pill.png`) ? `<div class=p><img src="${img("track-pill")}"></div>` : ""}`],
   ...shots.filter(([f]) => existsSync(`${raw}/${f}.png`)).map(([f, name, words]) => [`phone-${name}`, 1080, 1920, phone(f, words)]),
 ];
 const browser = await chromium.launch({ headless: true, channel: "chrome" }).catch(() => chromium.launch({ headless: true }));
